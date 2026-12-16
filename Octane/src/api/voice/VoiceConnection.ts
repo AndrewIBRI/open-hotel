@@ -57,10 +57,7 @@ class VoiceConnection
                 videoEncoding: { maxBitrate: 3_000_000, maxFramerate: 30 },
                 // camadas extra da tela: 720p e 360p fallback; adaptiveStream
                 // escolhe a camada pelo tamanho da janela e pela rede do receptor
-                screenShareSimulcastLayers: [
-                    { width: 1280, height: 720, maxBitrate: 2_000_000, maxFramerate: 15 },
-                    { width: 640, height: 360, maxBitrate: 700_000, maxFramerate: 10 },
-                ],
+                screenShareSimulcastLayers: [ VideoPresets.h720, VideoPresets.h360 ],
             },
         });
 
