@@ -46,13 +46,22 @@ class VoiceConnection
         // Qualidade máxima: captura até 1080p e encoding generoso (padrão
         // LiveKit é 640x480 @ 500kbps — borrado em monitores 4K).
         const room = new Room({
-            dynacast: false,
+            // dynacast: pausa camadas sem assinante (quem transmite economiza CPU/banda)
+            dynacast: true,
             // adaptiveStream: quem recebe pede a camada compatível com o tamanho
             // da janela (economiza banda/PC fraco); qualidade manual/fullscreen
             // sobrepõe via publication.setVideoQuality.
             adaptiveStream: true,
             videoCaptureDefaults: { resolution: VideoPresets.h1080 },
-            publishDefaults: { videoEncoding: { maxBitrate: 3_000_000, maxFramerate: 30 } },
+            publishDefaults: {
+                videoEncoding: { maxBitrate: 3_000_000, maxFramerate: 30 },
+                // camadas extra da tela: 720p e 360p fallback; adaptiveStream
+                // escolhe a camada pelo tamanho da janela e pela rede do receptor
+                screenShareSimulcastLayers: [
+                    { width: 1280, height: 720, maxBitrate: 2_000_000, maxFramerate: 15 },
+                    { width: 640, height: 360, maxBitrate: 700_000, maxFramerate: 10 },
+                ],
+            },
         });
 
         // sem isto o singleton nunca tem a referência da sala e todo
@@ -209,7 +218,12 @@ class VoiceConnection
             await participant.setScreenShareEnabled(
                 enabled,
                 { audio: true, resolution: VideoPresets.h2160 },
-                { videoEncoding: { maxBitrate: 12_000_000, maxFramerate: 30 } });
+                {
+                    videoEncoding: { maxBitrate: 12_000_000, maxFramerate: 30 },
+                    simulcast: true,
+                    // prioriza fluidez: corta fps antes da resolução
+                    degradationPreference: 'maintain-framerate',
+                });
             console.log('[Octane] [Voice] tela ' + (enabled ? 'COMPARTILHADA' : 'PARADA'));
         }
         catch (error)

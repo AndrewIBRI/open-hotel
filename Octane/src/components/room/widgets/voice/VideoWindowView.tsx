@@ -92,6 +92,7 @@ const VideoTile: FC<{ video: VoiceVideo; className?: string; showLabel?: boolean
     const videoRef = useRef<HTMLVideoElement>(null);
     const metadataRef = useRef(onMetadata);
     const [ aspect, setAspect ] = useState<number>(0);
+    const [ ready, setReady ] = useState(false);
 
     metadataRef.current = onMetadata;
 
@@ -115,7 +116,7 @@ const VideoTile: FC<{ video: VoiceVideo; className?: string; showLabel?: boolean
 
     return (
         <div
-            className={ 'octane-video-window__tile' + (className ? ' ' + className : '') }
+            className={ 'octane-video-window__tile' + (ready ? ' is-ready' : '') + (className ? ' ' + className : '') }
             style={ autoAspect && aspect > 0 ? { aspectRatio: String(aspect) } : undefined }>
             <video
                 ref={ videoRef }
@@ -128,6 +129,7 @@ const VideoTile: FC<{ video: VoiceVideo; className?: string; showLabel?: boolean
                     const element = videoRef.current as HTMLVideoElement;
 
                     if(element.videoWidth > 0 && element.videoHeight > 0) setAspect(element.videoWidth / element.videoHeight);
+                    if(element.readyState >= 2) setReady(true);
                     metadataRef.current?.(element);
                 } } />
             { showLabel &&
