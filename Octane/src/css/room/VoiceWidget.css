@@ -346,7 +346,10 @@
    acompanha (contain, sem cortar). */
 .octane-video-window--screen {
     width: min(680px, 86vw);
-    height: min(440px, 62vh);
+    /* altura sai do aspecto do stream (autoAspect no VideoTile): janela sem barras.
+       max-height segura transmissões muito largas em telas baixas. */
+    height: auto;
+    max-height: min(620px, 84vh);
 }
 
 .octane-video-window--camera {
@@ -543,4 +546,48 @@
 /* fullscreen: a grade ocupa tudo */
 .octane-video-window__grid:fullscreen {
     padding: 12px;
+}
+
+/* ---- enquadramento: transmissão auto-ajusta ao aspecto do stream ---- */
+/* a janela de tela nao tem altura fixa: o tile dita a altura pelo aspectRatio
+   inline do VideoTile (autoAspect), entao o video preenche a area sem barras */
+.octane-video-window--screen:not(:fullscreen) .octane-video-window__stage {
+    height: auto;
+}
+
+.octane-video-window--screen:not(:fullscreen) .octane-video-window__grid {
+    flex: 0 0 auto;
+}
+
+.octane-video-window--screen:not(:fullscreen) .octane-video-window__grid--single .octane-video-window__tile {
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: min(560px, 78vh);
+}
+
+.octane-video-window--screen:not(:fullscreen) .octane-video-window__grid--single .octane-video-window__video {
+    height: auto;
+}
+
+/* cameras: cada tile tambem segue o aspecto do proprio stream e o grid
+   centraliza sem esticar */
+.octane-video-window--camera .octane-video-window__tile {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.octane-video-window--camera .octane-video-window__video {
+    height: auto;
+    max-height: 100%;
+}
+
+/* fullscreen continua preenchendo a tela inteira (contain) */
+.octane-video-window__stage:fullscreen .octane-video-window__grid--single .octane-video-window__tile {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto !important;
 }

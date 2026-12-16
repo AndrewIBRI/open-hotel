@@ -234,7 +234,7 @@ export const CameraWindowView: FC<{}> = () =>
             <OctaneCardContentView className="bg-[#1b1b1f] relative" overflow="auto">
                 <div ref={ gridRef } className="octane-video-window__grid">
                     { cameras.map((video, index) =>
-                        <VideoTile key={ video.id } video={ video } onMetadata={ index === 0 ? onCameraMetadata : undefined } />) }
+                        <VideoTile key={ video.id } video={ video } onMetadata={ index === 0 ? onCameraMetadata : undefined } autoAspect />) }
                 </div>
             </OctaneCardContentView>
         </OctaneCardView>
@@ -296,7 +296,7 @@ export const ScreenWindowView: FC<{}> = () =>
                                 ref={ (element) => { stageRefs.current[ video.id ] = element; } }
                                 className="octane-video-window__stage">
                                 <div className="octane-video-window__grid octane-video-window__grid--single">
-                                    <VideoTile video={ video } />
+                                    <VideoTile video={ video } autoAspect />
                                 </div>
 
                                 { cameras.length > 0 &&
